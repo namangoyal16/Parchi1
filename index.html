@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f2150">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Parchi</title>
+<style>
+:root{--ink:#17306f;--ink-d:#0f2150;--blue:#1f4bc4;--paper:#fcfdff;--rule:#cdd9ef;--line:#b4c2dd;--margin:#d4463c;--desk:#dde4f0;--hi:#fff2b3;--muted:#56648a;--ok:#2a7a4b}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink-d);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;padding-bottom:112px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:0 16px;min-height:48px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button:active{filter:brightness(.94)}
+button.pri{background:var(--blue);color:#fff;box-shadow:none}
+:focus-visible{outline:3px solid #6f9bff;outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--ink-d);background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:48px;max-width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #1f4bc433}
+.top{background:var(--ink-d);color:#fff;display:flex;align-items:center;gap:6px;padding:8px 16px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.top h1{font-size:22px;font-weight:800;margin:0 auto 0 0}
+.top button{background:transparent;color:#dbe4ff;box-shadow:inset 0 0 0 1.5px #ffffff30;min-height:42px;padding:0 14px;font-weight:500}
+.app{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(280px,340px) 1fr;gap:16px;align-items:start}
+.dict{background:#fff;border-radius:16px;padding:14px;box-shadow:0 0 0 1.5px var(--line);position:sticky;top:74px;display:flex;flex-direction:column;gap:10px}
+.dict>label{font-weight:600;color:var(--ink)}
+.dict textarea{width:100%;min-height:150px;resize:vertical;font-size:19px;line-height:1.5;padding:10px 12px}
+#mic{width:100%;min-height:68px;font-size:21px;background:var(--ink);color:#fff;border-radius:14px;box-shadow:none}
+#mic.on{background:var(--margin);animation:pulse 1.5s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #d4463c66}100%{box-shadow:0 0 0 18px #d4463c00}}
+@media (prefers-reduced-motion:reduce){#mic.on{animation:none}}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row2 button{flex:1 1 120px}
+.row2 select{flex:1 1 160px}
+.chk{display:flex;gap:8px;align-items:center;font-size:16px;color:var(--muted);flex:1 1 200px}
+.chk input{width:22px;height:22px;min-height:0;padding:0}
+#msg{min-height:24px;font-size:16px;color:var(--ink)}
+#msg button{min-height:36px;padding:0 12px;margin-left:8px}
+details{font-size:15px;color:var(--muted)}
+summary{cursor:pointer;font-weight:600;color:var(--ink);padding:6px 0}
+details code{background:#e8eefb;color:var(--ink);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.slip{background:var(--paper);border-radius:6px;box-shadow:0 1px 2px #1a2a5522,0 10px 28px #1a2a5520;overflow:hidden}
+.slip-head{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;padding:14px 18px 12px;border-bottom:2px dashed var(--line)}
+.field{display:flex;flex-direction:column;gap:2px;flex:1 1 180px}
+.field label{font-size:14px;color:var(--muted)}
+.slip-head input{border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;padding:6px 2px;font-size:21px;color:var(--ink);box-shadow:none}
+.slip-head input:focus{border-bottom-color:var(--blue);box-shadow:none}
+.no{flex:0 0 auto;text-align:right}
+.no span{display:block;font-size:14px;color:var(--muted)}
+.no b{font-size:26px;color:var(--margin);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{width:100%;min-width:640px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:14px;font-weight:600;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1.5px solid var(--ink)}
+td{padding:2px 4px;border-bottom:1px solid var(--rule);height:58px}
+td input{width:100%;border:0;background:transparent;border-radius:6px;padding:8px 6px;font-size:19px;min-height:46px;color:var(--ink)}
+td input:focus,td input.rate:focus{background:#e9f0ff;box-shadow:inset 0 0 0 2px var(--blue)}
+td.n{width:46px;text-align:center;color:#b64a42;font-size:15px;border-right:2px solid var(--margin)}
+td.tk{width:56px;text-align:center}
+td.q{width:126px;white-space:nowrap}
+td.q .qty{width:60px;text-align:right}
+td.q .unit{width:52px;margin-left:4px;color:var(--muted)}
+td.rt{width:100px}
+td input.rate{text-align:right;font-weight:600;border-radius:6px 6px 0 0;box-shadow:inset 0 -2px 0 var(--rule)}
+td input.rate.auto{background:#e6eeff}
+td.amt{width:112px;text-align:right;font-weight:800;font-size:20px;color:var(--ink);padding-right:12px}
+td.x{width:56px}
+th.r{text-align:right}
+td input.tick{appearance:none;-webkit-appearance:none;width:32px;height:32px;min-height:0;padding:0;border:2px solid var(--ink);border-radius:8px;background:#fff;display:inline-grid;place-items:center;vertical-align:middle}
+td input.tick:checked{background:var(--ok);border-color:var(--ok)}
+td input.tick:checked::after{content:"";width:9px;height:17px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+tr.fresh td{background:var(--hi)}
+tr.done td{background:#eaf6ee}
+tr.done input.desc{text-decoration:line-through;color:#5c6b86}
+button.del{background:transparent;box-shadow:none;color:#8d9abb;min-height:44px;width:44px;padding:0}
+button.del:hover{color:var(--margin)}
+.slip-foot{padding:10px 14px}
+.slip-foot button{min-height:44px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:2px solid var(--ink);padding:10px max(16px,calc((100% - 1148px)/2));display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:6}
+.tot{margin-right:auto}
+.tot small{display:block;font-size:14px;color:var(--muted);line-height:1.1}
+.tot b{font-size:36px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+dialog{border:0;border-radius:14px;max-width:760px;width:94%;padding:18px;max-height:88vh;color:var(--ink-d)}
+dialog::backdrop{background:#0f215099}
+dialog h3{margin:0 0 10px;font-size:22px}
+dialog h4{margin:16px 0 6px}
+.hrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);align-items:center}
+.hrow button{margin-left:4px;min-height:40px;padding:0 12px}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:flex-end}
+small{color:var(--muted)}
+@media (max-width:900px){.app{grid-template-columns:1fr}.dict{position:static}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 data-i18n="title">Parchi</h1>
+  <button id="bNew" data-i18n="newp">New</button>
+  <button id="bHist" data-i18n="history">History</button>
+  <button id="bWords" data-i18n="words">My words</button>
+  <button id="bBackup" data-i18n="backup">Backup</button>
+  <button id="bLang">हिं / EN</button>
+</header>
+<main class="app">
+  <section class="dict">
+    <label for="cmd" data-i18n="say">Say or type items</label>
+    <textarea id="cmd" rows="8" autocomplete="off" spellcheck="false"></textarea>
+    <button id="mic" type="button"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLbl">Speak</span></button>
+    <div class="row2"><button class="pri" id="bAdd" data-i18n="add">Add all</button><button id="bClr" data-i18n="clear">Clear</button></div>
+    <div class="row2"><select id="micLang" aria-label="Voice language"><option value="hi-IN">Hindi / Hinglish</option><option value="en-IN">English</option></select>
+      <label class="chk"><input type="checkbox" id="auto"><span data-i18n="auto">Add after each pause</span></label></div>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <details>
+      <summary data-i18n="how">How to speak or type</summary>
+      <p><b>Whole parchi in one go:</b> tap Speak, read out all the items with a short pause between them, tap Stop, check the text, then press Add all. New rows are highlighted in yellow and one Undo removes the whole batch.<br>
+      Add: <code>10 pipes pona inch prakash cpvc</code>. Items split automatically at each new quantity; "and", "aur", a comma or a new line also work.<br>
+      Rate: <code>rate 85</code> (last row), <code>2 rate 90</code>, <code>prakash cpvc rate 85</code><br>
+      Quantity: <code>qty 2 20</code>. Remove: <code>remove 3</code>. Tick: <code>tick 2</code><br>
+      Replace a row: <code>change 3 to 5 elbow 1 inch kaveri cpvc</code><br>
+      Teach a word: <code>pona = 3/4</code><br>
+      Every cell can also be edited by hand, and rows can be ticked with the pen.</p>
+    </details>
+  </section>
+  <section class="slip">
+    <div class="slip-head">
+      <div class="field"><label for="customer" data-i18n="customer">Customer</label><input id="customer" autocomplete="off"></div>
+      <div class="field" style="flex:0 1 190px"><label for="date" data-i18n="date">Date</label><input id="date" type="date"></div>
+      <div class="no"><span data-i18n="no">Parchi no.</span><b id="pno"></b></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th></th><th data-i18n="qty">Qty</th><th data-i18n="item">Item</th><th class="r" data-i18n="rate">Rate</th><th class="r" data-i18n="amount">Amount</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="slip-foot"><button id="bRow" data-i18n="addrow">+ Row</button></div>
+  </section>
+</main>
+<div class="bar">
+  <div class="tot"><small data-i18n="total">Total</small><b>₹<span id="total">0</span></b></div>
+  <button id="bShare" data-i18n="share">Share</button>
+  <button id="bTxt" data-i18n="txt">Export .txt</button>
+  <button class="pri" id="bSave" data-i18n="save">Save parchi</button>
+</div>
+<dialog id="dlg"><div id="dlgBody"></div><div style="text-align:right;margin-top:12px"><button data-a="close">Close</button></div></dialog>
+
+<script>
+'use strict';
+const K='parchi_app_v1';
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const pad=n=>String(n).padStart(4,'0');
+const fmtDate=s=>String(s||'').split('-').reverse().join('-');
+const r2=n=>Math.round((n||0)*100)/100;
+const nf=new Intl.NumberFormat('en-IN',{maximumFractionDigits:2});
+const fmt=n=>nf.format(r2(n));
+const IC={x:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+
+/* ---------- data ---------- */
+function defaults(){return{parchis:[],ratebook:{},aliases:{},vocab:{},counter:0,lang:'en',micLang:'hi-IN',draft:{customer:'',date:today(),items:[],editingNo:null}}}
+let db=defaults();
+try{const s=localStorage.getItem(K);if(s)db=Object.assign(defaults(),JSON.parse(s));}catch(e){}
+let cur=db.draft;
+function persist(){try{localStorage.setItem(K,JSON.stringify(db));}catch(e){}}
+
+/* ---------- dictionaries ---------- */
+const SIZE_ALIAS={pona:'3/4',paun:'3/4',pauna:'3/4','पौना':'3/4','पौन':'3/4',aadha:'1/2',adha:'1/2',aadhaa:'1/2','आधा':'1/2',half:'1/2',
+  sava:'1 1/4','सवा':'1 1/4',dedh:'1 1/2','डेढ़':'1 1/2','डेढ':'1 1/2',dhai:'2 1/2',dhaai:'2 1/2','ढाई':'2 1/2',quarter:'1/4',pav:'1/4','पाव':'1/4'};
+const WORD_ALIAS={'सीपीवीसी':'cpvc','पीवीसी':'pvc','यूपीवीसी':'upvc','प्रकाश':'prakash','एल्बो':'elbow','टी':'tee','सॉकेट':'socket','बेंड':'bend','यूनियन':'union','वाल्व':'valve'};
+const NUM={ek:1,'एक':1,one:1,do:2,'दो':2,two:2,teen:3,'तीन':3,three:3,char:4,chaar:4,'चार':4,four:4,paanch:5,panch:5,'पांच':5,'पाँच':5,five:5,
+  chhe:6,chhah:6,che:6,'छह':6,'छः':6,six:6,saat:7,'सात':7,seven:7,aath:8,'आठ':8,eight:8,nau:9,'नौ':9,nine:9,das:10,'दस':10,ten:10,
+  gyarah:11,'ग्यारह':11,barah:12,'बारह':12,pandrah:15,'पंद्रह':15,bees:20,'बीस':20,twenty:20,pachis:25,'पच्चीस':25,tees:30,'तीस':30,
+  chalis:40,'चालीस':40,pachas:50,'पचास':50,fifty:50,sau:100,'सौ':100,hundred:100};
+const UNIT={p:'P',pipe:'P',pipes:'P',paip:'P','पाइप':'P',pc:'Pc',pcs:'Pc',piece:'Pc',pieces:'Pc','पीस':'Pc','नग':'Pc',nos:'Pc'};
+const INCH=new Set(['inch','inches','इंच']);
+const NOISE=new Set(['ka','ki','ke','wala','wale','wali','please','add','dalo','daalo','likho','लिखो','डालो','जोड़ो']);
+const UPPER=new Set(['cpvc','upvc','pvc','swr','ppr','gi','hdpe','mm']);
+const SEED=['cpvc','upvc','pvc','elbow','tee','socket','bend','union','coupler','valve','nipple','plug','reducer','clamp','prakash','pipe','fitting','solvent','cement','tape','brass','tank','kaveri','astral','supreme','finolex','ashirvad','swr','ppr','water','heater'];
+const CMDW={};
+[['remove',['remove','delete','hatao','hata','हटाओ','हटा','हटाइए','हटाना']],['untick',['untick','अनटिक']],['tick',['tick','टिक']],
+ ['rate',['rate','रेट','bhav','भाव','price']],['qty',['qty','quantity','मात्रा']],['change',['change','edit','badlo','बदलो','बदलें','replace']]]
+ .forEach(([k,ws])=>ws.forEach(w=>CMDW[w]=k));
+const STOP=new Set(['ka','ki','ke','ko','of','to','the','row','item','number','no','set','at','is','kar','karo','kardo','do','de','dena','please','on','for','me','का','की','के','को','नंबर','लाइन','line','as','=','make','new','last']);
+
+/* ---------- helpers ---------- */
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const isInt=w=>/^\d+(\.\d+)?$/.test(w), isFrac=w=>/^\d+\/\d+$/.test(w);
+const key=d=>String(d).toLowerCase().replace(/\s+/g,' ').trim();
+function vocab(){const V={};SEED.forEach(w=>V[w]=1);for(const w in db.vocab)V[w]=(V[w]||0)+db.vocab[w];return V}
+function correct(w){
+  if(w.length<4||/[^\x00-\x7F]/.test(w))return w;
+  const V=vocab();if(has(V,w))return w;
+  const maxd=w.length>=7?2:1;let best=w,bd=99,bc=0;
+  for(const v in V){if(Math.abs(v.length-w.length)>maxd)continue;const d=lev(w,v);
+    if(d<=maxd&&(d<bd||(d===bd&&V[v]>bc))){best=v;bd=d;bc=V[v]}}
+  return best;
+}
+const fmtWord=w=>UPPER.has(w)?w.toUpperCase():(/^[a-z]/.test(w)?w[0].toUpperCase()+w.slice(1):w);
+
+function tokenize(text){
+  const A=Object.assign({},SIZE_ALIAS,WORD_ALIAS,db.aliases);
+  const t=String(text).toLowerCase()
+    .replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d))
+    .replace(/[“”″]/g,'"').replace(/"/g,' inch ')
+    .replace(/(\d)\s*\/\s*(\d)/g,'$1/$2')
+    .replace(/[.।]+(?=\s|$)/g,' ');
+  const out=[];
+  for(let w of t.split(/\s+/)){
+    w=w.replace(/^[-–]+|[-–]+$/g,'');if(!w)continue;
+    const m=w.match(/^(\d+(?:\.\d+)?)([a-z]+)$/);
+    const parts=(m&&has(UNIT,m[2]))?[m[1],m[2]]:[w];
+    for(const p of parts){if(has(A,p))out.push(...String(A[p]).split(/\s+/));else out.push(p)}
+  }
+  return out.filter(Boolean);
+}
+
+/* ---------- parser: "10 pipes pona inch prakash cpvc" -> {qty:10,unit:'P',desc:'3/4" Prakash CPVC'} ---------- */
+function parseItem(chunk){
+  let tk=tokenize(chunk).map(w=>has(NUM,w)?String(NUM[w]):w).filter(w=>!NOISE.has(w));
+  if(!tk.length)return null;
+  let qty=null;
+  const sizeFirst=(tk.length>1&&INCH.has(tk[1]))||(tk.length>2&&isFrac(tk[1])&&INCH.has(tk[2]));
+  if(isInt(tk[0])&&!sizeFirst)qty=parseFloat(tk.shift());
+  let unit='';
+  if(tk.length&&has(UNIT,tk[0]))unit=UNIT[tk.shift()];
+  let size='';
+  const ii=tk.findIndex(w=>INCH.has(w));
+  if(ii>=0){
+    const j=ii-1;
+    if(j>=0&&(isInt(tk[j])||isFrac(tk[j]))){
+      let take=1;if(isFrac(tk[j])&&j-1>=0&&/^\d+$/.test(tk[j-1]))take=2;
+      size=tk.slice(ii-take,ii).join(' ');tk.splice(ii-take,take+1);
+    }else tk.splice(ii,1);
+  }else{
+    const fi=tk.findIndex(isFrac);
+    if(fi>=0){let s=fi,take=1;if(fi>0&&/^\d+$/.test(tk[fi-1])){s=fi-1;take=2}size=tk.slice(s,s+take).join(' ');tk.splice(s,take)}
+  }
+  const fixes=[];
+  const name=tk.filter(w=>!INCH.has(w)).map(w=>{if(/\d/.test(w))return w;const c=correct(w);if(c!==w)fixes.push(w+' → '+c);return fmtWord(c)});
+  const desc=[size?size+'"':'',...name].join(' ').trim();
+  if(!desc)return null;
+  return{qty,unit,desc,fixes};
+}
+
+/* ---------- row finding & commands ---------- */
+function findRows(words){
+  const q=words.map(w=>w.replace(/"/g,'')).filter(w=>w&&!INCH.has(w));
+  if(!q.length)return[];
+  let best=0,hits=[];
+  cur.items.forEach((it,i)=>{
+    const dt=it.desc.toLowerCase().replace(/"/g,'').split(/\s+/);
+    let s=0;q.forEach(w=>{if(dt.some(x=>x===w||(w.length>=4&&lev(x,w)<=1)))s++});s/=q.length;
+    if(s>best){best=s;hits=[i]}else if(s===best&&s>0)hits.push(i);
+  });
+  return best>=0.5?hits:[];
+}
+function setRate(it,val){it.rate=val;it.auto=false;if(val>0&&it.desc)db.ratebook[key(it.desc)]=val}
+
+function runCommand(line){
+  const tk=tokenize(line).map(w=>(w!=='do'&&has(NUM,w))?String(NUM[w]):w);
+  const kpos=tk.findIndex(w=>has(CMDW,w));
+  if(kpos<0)return null;
+  const kind=CMDW[tk[kpos]],items=cur.items;
+  if(!items.length)return'No items yet.';
+  if(kind==='change'){
+    let rest=tk.filter((w,i)=>i!==kpos);
+    while(rest.length&&new Set(['row','item','number','no','line','नंबर','लाइन']).has(rest[0]))rest.shift();
+    if(!rest.length||!isInt(rest[0]))return'Say which row: "change 3 to ..."';
+    const row=parseInt(rest.shift())-1;
+    if(row<0||row>=items.length)return'No row '+(row+1);
+    while(rest.length&&new Set(['to','ko','as','=','ka','ki','को']).has(rest[0]))rest.shift();
+    const p=parseItem(rest.join(' '));if(!p)return'Could not read the new item.';
+    const it=items[row];
+    if(p.qty!=null)it.qty=p.qty;if(p.unit)it.unit=p.unit;it.desc=p.desc;
+    if(!it.rate&&db.ratebook[key(it.desc)]){it.rate=db.ratebook[key(it.desc)];it.auto=true}
+    return'Row '+(row+1)+' changed to: '+it.qty+it.unit+' '+it.desc;
+  }
+  const body=tk.filter((w,i)=>i!==kpos&&!STOP.has(w)&&!INCH.has(w));
+  const nums=body.filter(isInt),names=body.filter(w=>!isInt(w));
+  if(kind==='rate'||kind==='qty'){
+    if(!nums.length)return'Need a number, e.g. "'+kind+' 85".';
+    const val=parseFloat(nums[nums.length-1]);let idx,note='';
+    if(names.length){const h=findRows(names);if(!h.length)return'No item matches "'+names.join(' ')+'".';idx=h[h.length-1];if(h.length>1)note=' ('+h.length+' matches, used the latest)'}
+    else if(nums.length>=2)idx=parseInt(nums[0])-1;
+    else idx=items.length-1;
+    if(idx<0||idx>=items.length)return'No row '+(idx+1);
+    const it=items[idx];
+    if(kind==='rate')setRate(it,val);else it.qty=val;
+    return'Row '+(idx+1)+' '+kind+' = '+val+note+' ('+it.desc+')';
+  }
+  let idxs;
+  if(nums.length)idxs=nums.map(n=>parseInt(n)-1);
+  else if(names.length){idxs=findRows(names);if(!idxs.length)return'No item matches "'+names.join(' ')+'".';
+    if(kind==='remove'&&idxs.length>1)idxs=[idxs[idxs.length-1]]}
+  else idxs=[items.length-1];
+  idxs=[...new Set(idxs)].filter(i=>i>=0&&i<items.length);
+  if(!idxs.length)return'No such row.';
+  if(kind==='remove'){const d=idxs.sort((a,b)=>b-a).map(i=>items.splice(i,1)[0].desc);return'Removed: '+d.join(', ')}
+  idxs.forEach(i=>items[i].done=(kind==='tick'));
+  return(kind==='tick'?'Ticked row ':'Unticked row ')+idxs.map(i=>i+1).sort((a,b)=>a-b).join(', ');
+}
+
+/* split one long chunk into items at each new quantity: "10 pipe pona inch x 5 elbow 1 inch y" -> 2 items */
+const MEAS=new Set(['mm','cm','ft','feet','foot','meter','metre','mtr','m','kg','gm','gram','ltr','litre','inch','inches','इंच']);
+function splitItems(chunk){
+  if(/=|→/.test(chunk))return[chunk];
+  const tk=tokenize(chunk).map(w=>has(NUM,w)?String(NUM[w]):w);
+  if(tk.some(w=>has(CMDW,w)))return[chunk];
+  const cuts=[0];
+  for(let i=1;i<tk.length;i++){
+    if(!isInt(tk[i]))continue;
+    const n1=tk[i+1],n2=tk[i+2];
+    if(n1===undefined)continue;
+    if(INCH.has(n1)||MEAS.has(n1)||(isFrac(n1)&&INCH.has(n2)))continue;
+    if(i-cuts[cuts.length-1]<2)continue;
+    cuts.push(i);
+  }
+  if(cuts.length===1)return[chunk];
+  return cuts.map((s,k)=>tk.slice(s,cuts[k+1]).join(' ')).filter(Boolean);
+}
+function processChunk(c){
+  const m=c.match(/^\s*([^\s\d=]+)\s*(?:=|→|means|matlab|मतलब)\s*(.+?)\s*$/i);
+  if(m){db.aliases[m[1].toLowerCase()]=m[2].toLowerCase();return'Learned: '+m[1]+' = '+m[2]}
+  const cm=runCommand(c);if(cm!==null)return cm;
+  const p=parseItem(c);if(!p)return'Could not understand "'+c+'"';
+  const it={qty:p.qty==null?1:p.qty,unit:p.unit,desc:p.desc,rate:0,done:false,auto:false};
+  const r=db.ratebook[key(it.desc)];if(r){it.rate=r;it.auto=true}
+  cur.items.push(it);
+  return'Added: '+it.qty+it.unit+' '+it.desc+(it.auto?' (rate '+r+' remembered)':'')+(p.fixes.length?' · spelling fixed: '+p.fixes.join(', '):'');
+}
+
+/* ---------- state ops ---------- */
+let undoStack=[];
+function pushUndo(){undoStack.push(JSON.stringify(cur.items));if(undoStack.length>30)undoStack.shift()}
+function submit(text){
+  text=String(text).trim();if(!text)return;
+  pushUndo();
+  cur.items.forEach(i=>delete i.fresh);
+  const before=cur.items.length;
+  const chunks=text.split(/\n+|[,;]+/).map(s=>s.trim()).filter(Boolean)
+    .flatMap(p=>tokenize(p).some(w=>has(CMDW,w))?[p]:p.split(/\s+(?:aur|and|और|phir|फिर)\s+/i).map(s=>s.trim()).filter(Boolean))
+    .flatMap(splitItems);
+  const msgs=chunks.map(processChunk).filter(Boolean);
+  cur.items.slice(before).forEach(i=>i.fresh=true);
+  let shown=msgs;
+  if(msgs.length>6){
+    const added=msgs.filter(m=>m.startsWith('Added'));
+    shown=['Added '+added.length+' items (shown in blue). Please check them against the parchi.',
+      ...msgs.filter(m=>!m.startsWith('Added')||/spelling fixed/.test(m))];
+  }
+  persist();if(typeof document!=='undefined'&&document.getElementById){render();showMsg(shown,true);
+    const f=$('rows').querySelector('tr.fresh');if(f)f.scrollIntoView({block:'center'})}
+  return msgs;
+}
+function undo(){if(!undoStack.length)return;cur.items=JSON.parse(undoStack.pop());persist();render();showMsg(['Undone.'],true)}
+function total(items){return r2(items.reduce((s,i)=>s+(i.qty||0)*(i.rate||0),0))}
+function parchiText(p){
+  const L=['PARCHI #'+pad(p.no)+' | '+fmtDate(p.date)+' | '+(p.customer||'-')];
+  p.items.forEach((it,i)=>L.push((i+1)+'. '+(it.done?'[x] ':'')+it.qty+it.unit+' '+it.desc+'  @ '+it.rate+' = '+r2(it.qty*it.rate)));
+  L.push('TOTAL: '+p.total);return L.join('\n');
+}
+function saveParchi(){
+  const items=cur.items.filter(i=>i.desc||i.rate);
+  if(!items.length){showMsg(['Nothing to save.'],false);return}
+  let no=cur.editingNo;if(!no){no=++db.counter}
+  const rec={no,date:cur.date||today(),customer:cur.customer||'',items:JSON.parse(JSON.stringify(items)),total:total(items)};
+  const at=db.parchis.findIndex(p=>p.no===no);if(at>=0)db.parchis[at]=rec;else db.parchis.push(rec);
+  items.forEach(it=>{if(it.rate>0)db.ratebook[key(it.desc)]=it.rate;
+    it.desc.toLowerCase().replace(/"/g,'').split(/\s+/).forEach(w=>{if(w.length>=3&&/^[a-z]+$/.test(w))db.vocab[w]=(db.vocab[w]||0)+1})});
+  db.draft=cur={customer:'',date:today(),items:[],editingNo:null};undoStack=[];
+  persist();render();showMsg(['Saved parchi #'+pad(no)+'.'],false);
+}
+function newParchi(){if(cur.items.length&&!confirm('Discard the current parchi?'))return;db.draft=cur={customer:'',date:today(),items:[],editingNo:null};undoStack=[];persist();render();showMsg([],false)}
+
+/* ---------- UI ---------- */
+const I18N={
+ en:{title:'Parchi',newp:'New',history:'History',words:'My words',backup:'Backup',customer:'Customer',date:'Date',no:'Parchi no.',say:'Say or type items',speak:'Speak',stop:'Stop',add:'Add all',clear:'Clear',auto:'Add after each pause',how:'How to speak or type',qty:'Qty',item:'Item',rate:'Rate',amount:'Amount',total:'Total',share:'Share',txt:'Export .txt',save:'Save parchi',addrow:'+ Row'},
+ hi:{title:'पर्ची',newp:'नई',history:'पुरानी पर्चियाँ',words:'मेरे शब्द',backup:'बैकअप',customer:'ग्राहक',date:'तारीख',no:'पर्ची नं.',say:'सामान बोलें या लिखें',speak:'बोलिए',stop:'रोकें',add:'सब जोड़ें',clear:'साफ़ करें',auto:'हर रुकने पर जोड़ें',how:'कैसे बोलें या लिखें',qty:'मात्रा',item:'सामान',rate:'रेट',amount:'रकम',total:'कुल',share:'शेयर',txt:'.txt निकालें',save:'पर्ची सेव करें',addrow:'+ पंक्ति'}};
+const t=k=>(I18N[db.lang]||I18N.en)[k]||k;
+function setMic(on){const m=$('mic');m.classList.toggle('on',on);$('micLbl').textContent=t(on?'stop':'speak')}
+function applyLang(){
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  document.documentElement.lang=db.lang==='hi'?'hi':'en';
+  setMic(!!want);
+}
+function render(){
+  $('rows').innerHTML=cur.items.map((it,i)=>'<tr class="'+(it.done?'done ':'')+(it.fresh?'fresh':'')+'" data-i="'+i+'">'+
+   '<td class="n">'+(i+1)+'</td><td class="tk"><input type="checkbox" class="tick" aria-label="Tick row '+(i+1)+'" '+(it.done?'checked':'')+'></td>'+
+   '<td class="q"><input class="qty" inputmode="decimal" aria-label="Quantity" value="'+esc(it.qty)+'"><input class="unit" aria-label="Unit" value="'+esc(it.unit)+'"></td>'+
+   '<td><input class="desc" aria-label="Item" value="'+esc(it.desc)+'"></td>'+
+   '<td class="rt"><input class="rate'+(it.auto?' auto':'')+'" inputmode="decimal" aria-label="Rate" value="'+(it.rate||'')+'"></td>'+
+   '<td class="amt">'+fmt(it.qty*it.rate)+'</td><td class="x"><button class="del" aria-label="Delete row">'+IC.x+'</button></td></tr>').join('');
+  $('customer').value=cur.customer||'';$('date').value=cur.date||today();
+  $('pno').textContent='#'+pad(cur.editingNo||db.counter+1);
+  updateTotal();
+}
+function updateTotal(){$('total').textContent=fmt(total(cur.items))}
+function showMsg(msgs,canUndo){
+  $('msg').innerHTML=msgs.map(esc).join('<br>')+(canUndo&&undoStack.length?'<button id="bUndo">Undo</button>':'');
+  const u=$('bUndo');if(u)u.onclick=undo;
+}
+function download(name,text,type){if(/^parchi-backup/.test(name)){db.lastBackup=Date.now();persist()}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+const curRec=()=>({no:cur.editingNo||db.counter+1,date:cur.date||today(),customer:cur.customer||'',items:cur.items,total:total(cur.items)});
+async function share(){
+  const txt=parchiText(curRec());
+  try{if(navigator.share){await navigator.share({title:'Parchi',text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);showMsg(['Copied to clipboard.'],false)}catch(e){showMsg(['Could not share/copy.'],false)}
+}
+function dlg(html){$('dlgBody').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()}
+function fillHistory(q){
+  q=(q||'').toLowerCase();
+  const list=db.parchis.slice().reverse().filter(p=>!q||parchiText(p).toLowerCase().includes(q));
+  $('hlist').innerHTML=list.map(p=>'<div class="hrow"><div><b>#'+pad(p.no)+'</b> '+fmtDate(p.date)+' — '+esc(p.customer||'-')+'<br><small>'+p.items.length+' items, ₹'+fmt(p.total)+'</small></div><div>'+
+    '<button data-a="open" data-no="'+p.no+'">Open</button><button data-a="txt" data-no="'+p.no+'">.txt</button><button data-a="del" data-no="'+p.no+'">✕</button></div></div>').join('')||'<p>Nothing saved yet.</p>';
+}
+function openHistory(){dlg('<h3>'+esc(t('history'))+'</h3><div class="field"><label for="hq">Search customer or item</label><input id="hq" autocomplete="off"></div><div id="hlist"></div>');fillHistory('')}
+function fillWords(){
+  $('wl').innerHTML=Object.keys(db.aliases).map(k=>'<div class="hrow"><span>'+esc(k)+' = '+esc(db.aliases[k])+'</span><button data-a="delword" data-k="'+esc(k)+'">✕</button></div>').join('')||'<small>None yet. Example: pona = 3/4</small>';
+  $('rl').innerHTML=Object.keys(db.ratebook).sort().map(k=>'<div class="hrow"><span>'+esc(k)+'</span><span><input data-rk="'+esc(k)+'" value="'+db.ratebook[k]+'" inputmode="decimal" style="width:90px"><button data-a="delrate" data-k="'+esc(k)+'">✕</button></span></div>').join('')||'<small>Rates you enter are remembered here.</small>';
+}
+function openWords(){dlg('<h3>'+esc(t('words'))+'</h3><div id="wl"></div><div class="row"><div class="field"><label for="wk">Word</label><input id="wk" autocomplete="off"></div><div class="field"><label for="wv">Means</label><input id="wv" autocomplete="off"></div><button data-a="addword">Add word</button></div><h4>Remembered rates</h4><div id="rl"></div>');fillWords()}
+function openBackup(){dlg('<h3>'+esc(t('backup'))+'</h3><p>Saved parchis: <b>'+db.parchis.length+'</b>. Last backup: <b>'+(db.lastBackup?new Date(db.lastBackup).toLocaleDateString('en-IN'):'never')+'</b>. Browser data can be erased if you clear site data, so export regularly and keep the file in Drive / pen drive.</p>'+
+  '<div class="row"><button class="pri" data-a="expall">Export all parchis (.txt)</button><button data-a="expjson">Full backup (.json)</button></div>'+
+  '<div class="row"><input type="file" id="restoreFile" accept=".json,application/json"></div><small>Restoring replaces everything in this app with the backup file.</small>')}
+function openParchi(no){
+  const p=db.parchis.find(x=>x.no===no);if(!p)return;
+  if(cur.items.length&&!confirm('Replace the current parchi on screen?'))return;
+  db.draft=cur={customer:p.customer,date:p.date,items:JSON.parse(JSON.stringify(p.items)),editingNo:p.no};undoStack=[];persist();render();$('dlg').close();showMsg(['Opened #'+pad(no)+'. Saving will update it.'],false);
+}
+
+/* ---------- voice ---------- */
+let rec=null,want=false;
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showMsg(['Voice input is not available in this browser. Use Chrome, or the keyboard microphone.'],false);return}
+  if(want){want=false;try{rec.stop()}catch(e){}setMic(false);return}
+  want=true;setMic(true);
+  const start=()=>{
+    const box=$('cmd');let base=box.value;if(base&&!/[\n ]$/.test(base))base+='\n';
+    rec=new SR();rec.lang=db.micLang;rec.interimResults=true;rec.continuous=false;
+    rec.onresult=e=>{
+      let fin='',interim='';
+      for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else interim+=r[0].transcript}
+      if($('auto').checked){
+        if(fin){submit(fin);box.value='';base=''}else box.value=interim;
+      }else box.value=base+fin+interim;
+    };
+    rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){want=false;setMic(false);showMsg(['Microphone blocked. Allow it in the browser settings.'],false)}};
+    rec.onend=()=>{if(want)setTimeout(()=>{try{start()}catch(e){}},80);else setMic(false)};
+    rec.start();
+  };
+  start();
+}
+
+/* ---------- init ---------- */
+function init(){
+  applyLang();$('micLang').value=db.micLang;render();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if(db.parchis.length&&(!db.lastBackup||Date.now()-db.lastBackup>7*864e5))showMsg(['It has been a while since your last backup. Open Backup and export your parchis.'],false);
+  $('bAdd').onclick=()=>{submit($('cmd').value);$('cmd').value='';$('cmd').focus()};
+  $('cmd').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('bAdd').click()}});
+  $('bClr').onclick=()=>{$('cmd').value='';$('cmd').focus()};
+  $('auto').checked=!!db.auto;$('auto').onchange=e=>{db.auto=e.target.checked;persist()};
+  $('mic').onclick=toggleMic;
+  $('micLang').onchange=e=>{db.micLang=e.target.value;persist()};
+  $('bLang').onclick=()=>{db.lang=db.lang==='en'?'hi':'en';persist();applyLang()};
+  $('bNew').onclick=newParchi;$('bHist').onclick=openHistory;$('bWords').onclick=openWords;$('bBackup').onclick=openBackup;
+  $('bSave').onclick=saveParchi;$('bShare').onclick=share;
+  $('bTxt').onclick=()=>download('parchi-'+pad(cur.editingNo||db.counter+1)+'.txt',parchiText(curRec()));
+  $('bRow').onclick=()=>{pushUndo();cur.items.push({qty:1,unit:'',desc:'',rate:0,done:false,auto:false});persist();render();const d=$('rows').querySelector('tr:last-child .desc');if(d)d.focus()};
+  $('customer').oninput=e=>{cur.customer=e.target.value;persist()};
+  $('date').oninput=e=>{cur.date=e.target.value;persist()};
+  const rows=$('rows');
+  rows.addEventListener('input',e=>{
+    const tr=e.target.closest('tr');if(!tr)return;const it=cur.items[+tr.dataset.i],c=e.target.classList;
+    if(c.contains('qty'))it.qty=parseFloat(e.target.value)||0;
+    else if(c.contains('unit'))it.unit=e.target.value;
+    else if(c.contains('desc'))it.desc=e.target.value;
+    else if(c.contains('rate')){it.rate=parseFloat(e.target.value)||0;it.auto=false;c.remove('auto')}
+    else return;
+    tr.querySelector('.amt').textContent=fmt(it.qty*it.rate);updateTotal();persist();
+  });
+  rows.addEventListener('change',e=>{
+    const tr=e.target.closest('tr');if(!tr)return;const it=cur.items[+tr.dataset.i],c=e.target.classList;
+    if(c.contains('tick')){it.done=e.target.checked;tr.classList.toggle('done',it.done)}
+    else if(c.contains('rate')){if(it.rate>0&&it.desc)db.ratebook[key(it.desc)]=it.rate}
+    else if(c.contains('desc')){const r=db.ratebook[key(it.desc)];if(r&&!it.rate){it.rate=r;it.auto=true;render()}}
+    persist();
+  });
+  rows.addEventListener('click',e=>{
+    if(!e.target.closest('.del'))return;
+    const tr=e.target.closest('tr');pushUndo();cur.items.splice(+tr.dataset.i,1);persist();render();showMsg(['Row removed.'],true);
+  });
+  $('dlg').addEventListener('input',e=>{
+    if(e.target.id==='hq')fillHistory(e.target.value);
+  });
+  $('dlg').addEventListener('change',e=>{
+    if(e.target.dataset&&e.target.dataset.rk){const v=parseFloat(e.target.value);if(v>0)db.ratebook[e.target.dataset.rk]=v;persist()}
+    if(e.target.id==='restoreFile'&&e.target.files[0]){
+      const f=e.target.files[0],rd=new FileReader();
+      rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!Array.isArray(d.parchis))throw 0;
+        if(!confirm('Replace everything in this app with the backup ('+d.parchis.length+' parchis)?'))return;
+        db=Object.assign(defaults(),d);cur=db.draft;persist();render();$('dlg').close();showMsg(['Backup restored.'],false)}catch(x){alert('That file is not a valid backup.')}};
+      rd.readAsText(f);
+    }
+  });
+  $('dlg').addEventListener('click',e=>{
+    const a=e.target.dataset&&e.target.dataset.a;if(!a)return;const no=+e.target.dataset.no,k=e.target.dataset.k;
+    if(a==='close')$('dlg').close();
+    else if(a==='open')openParchi(no);
+    else if(a==='txt'){const p=db.parchis.find(x=>x.no===no);if(p)download('parchi-'+pad(no)+'.txt',parchiText(p))}
+    else if(a==='del'){if(confirm('Delete parchi #'+pad(no)+'?')){db.parchis=db.parchis.filter(x=>x.no!==no);persist();fillHistory($('hq').value)}}
+    else if(a==='addword'){const w=$('wk').value.trim().toLowerCase(),v=$('wv').value.trim().toLowerCase();if(w&&v&&!/\s/.test(w)){db.aliases[w]=v;persist();fillWords();$('wk').value='';$('wv').value=''}}
+    else if(a==='delword'){delete db.aliases[k];persist();fillWords()}
+    else if(a==='delrate'){delete db.ratebook[k];persist();fillWords()}
+    else if(a==='expall')download('parchi-backup-'+today()+'.txt',db.parchis.map(parchiText).join('\n\n----------------------------------------\n\n'));
+    else if(a==='expjson')download('parchi-backup-'+today()+'.json',JSON.stringify(db),'application/json');
+  });
+}
+if(typeof document!=='undefined'&&document.getElementById&&$('rows'))init();
+if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if(typeof module!=='undefined')module.exports={parseItem,submit,runCommand,get cur(){return cur},get db(){return db},parchiText,total,tokenize};
+</script>
+</body>
+</html>
