@@ -1,6 +1,6 @@
 // Service worker: makes the app open and work without internet.
 // When you change index.html, bump the version number below so the tablet picks up the new copy.
-const CACHE = 'parchi-v4';
+const CACHE = 'parchi-v11';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
